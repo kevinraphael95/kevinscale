@@ -130,14 +130,22 @@
   }
 
   // ── Calcul des scores ────────────────────────────────────
-  // Par question : même réponse que Kévin = 100, chaque cran d'écart = -25.
-  // Score d'un axe = moyenne de ses questions.
+  // BAREME[ta réponse][réponse de Kévin]
+  // 0 = à fond oui … 4 = pas du tout. Camps opposés = 0.
+  const BAREME = [
+    [100,  75,   0,   0,   0],
+    [ 75, 100,  50,   0,   0],
+    [  0,  50, 100,  50,   0],
+    [  0,   0,  50, 100,  75],
+    [  0,   0,   0,  75, 100],
+  ];
+
   function computeScores() {
     const final = {};
     AXES.forEach(a => {
       const points = state.shuffled
         .filter(q => q.axis === a.id && state.answers[q.id] !== undefined)
-        .map(q => 100 - Math.abs(state.answers[q.id] - q.kevinAnswer) * 25);
+        .map(q => BAREME[state.answers[q.id]][q.kevinAnswer]);
       const sum = points.reduce((s, p) => s + p, 0);
       final[a.id] = points.length ? Math.round(sum / points.length) : 0;
     });
