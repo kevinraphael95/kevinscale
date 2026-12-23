@@ -53,9 +53,8 @@
     { text: "Pas du tout d'accord", cls: "disagree-2" },
   ];
 
-  const WEIGHTS = [2, 1, 0, 1, 2];
-
   let state = { current: 0, answers: {}, shuffled: [] };
+  let locked = false; // évite de sauter une question en double-cliquant
 
   // ── Mélange entrelacé par axe ────────────────────────────
   function shuffle(arr) {
@@ -85,7 +84,6 @@
     const mode = sessionStorage.getItem("ks_mode") || "short";
     const shuffled = shuffle([...QUESTIONS]);
     if (mode === "short") {
-      // ~30 questions : ~3-4 par axe
       const perAxis = Math.ceil(30 / AXES.length);
       const byAxis = {};
       shuffled.forEach(q => {
@@ -132,44 +130,23 @@
   }
 
   // ── Calcul des scores ────────────────────────────────────
+  // Par question : même réponse que Kévin = 100, chaque cran d'écart = -25.
+  // Score d'un axe = moyenne de ses questions.
   function computeScores() {
-    // Étape 1 : position utilisateur sur chaque axe (0–100)
-    const axisPos = {};
-    AXES.forEach(a => axisPos[a.id] = { sum: 0, max: 0 });
-    state.shuffled.forEach(q => {
-      const val = state.answers[q.id];
-      if (val === undefined || val === 2) return;
-      const w = WEIGHTS[val];
-      const dir = val <= 1 ? 1 : -1;
-      const contrib = dir * (q.agree ? -1 : 1) * w;
-      axisPos[q.axis].sum += contrib;
-      axisPos[q.axis].max += w;
-    });
-
-    // Étape 2 : bonus proximité réponses avec kevinAnswer
-    const axisBonus = {};
-    AXES.forEach(a => axisBonus[a.id] = { total: 0, count: 0 });
-    state.shuffled.forEach(q => {
-      const val = state.answers[q.id];
-      if (val === undefined) return;
-      axisBonus[q.axis].total += 1 - Math.abs(val - q.kevinAnswer) / 4;
-      axisBonus[q.axis].count += 1;
-    });
-
     const final = {};
     AXES.forEach(a => {
-      const { sum, max } = axisPos[a.id];
-      const userPos = max === 0 ? 50 : Math.round(((sum + max) / (2 * max)) * 100);
-      const posProx = Math.round((1 - Math.abs(userPos - a.kevinScore) / 100) * 100);
-      const { total, count } = axisBonus[a.id];
-      const bonus = count === 0 ? 50 : Math.round((total / count) * 100);
-      final[a.id] = Math.min(100, Math.round(posProx * 0.7 + bonus * 0.3));
+      const points = state.shuffled
+        .filter(q => q.axis === a.id && state.answers[q.id] !== undefined)
+        .map(q => 100 - Math.abs(state.answers[q.id] - q.kevinAnswer) * 25);
+      const sum = points.reduce((s, p) => s + p, 0);
+      final[a.id] = points.length ? Math.round(sum / points.length) : 0;
     });
     return final;
   }
 
   // ── Avancer ──────────────────────────────────────────────
   function advance() {
+    locked = false;
     if (state.current >= state.shuffled.length - 1) {
       sessionStorage.setItem("ks_scores", JSON.stringify(computeScores()));
       window.location.href = "results.html";
@@ -181,6 +158,8 @@
   }
 
   function select(qId, val) {
+    if (locked) return;
+    locked = true;
     state.answers[qId] = val;
     sessionStorage.setItem("ks_answers", JSON.stringify(state.answers));
     document.querySelectorAll(".ans-btn:not(.back-btn)").forEach((b, i) => {
@@ -190,7 +169,7 @@
   }
 
   window.prevQ = function () {
-    if (state.current > 0) {
+    if (!locked && state.current > 0) {
       state.current--;
       sessionStorage.setItem("ks_current", state.current);
       render(state.current);
