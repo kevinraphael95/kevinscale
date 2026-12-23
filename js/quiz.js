@@ -97,11 +97,20 @@
 
     const backBtn = document.createElement("button");
     backBtn.className = "ans-btn back-btn";
-    backBtn.textContent = "← Retour à l'accueil";
-    backBtn.addEventListener("click", () => { window.location.href = "index.html"; });
+    backBtn.textContent = "← Précédent";
+    if (index === 0) {
+      backBtn.disabled = true;
+      backBtn.style.opacity = ".35";
+      backBtn.style.cursor = "not-allowed";
+    }
+    backBtn.addEventListener("click", () => {
+      if (locked || state.current === 0) return;
+      state.current--;
+      sessionStorage.setItem("ks_current", state.current);
+      render(state.current);
+    });
     list.appendChild(backBtn);
 
-    document.getElementById("btn-prev").disabled = index === 0;
     document.getElementById("btn-kevin").textContent = "Mode Kévin : " + (kevinMode ? "oui" : "non");
   }
 
@@ -128,14 +137,6 @@
     });
     setTimeout(advance, 300);
   }
-
-  document.getElementById("btn-prev").addEventListener("click", () => {
-    if (!locked && state.current > 0) {
-      state.current--;
-      sessionStorage.setItem("ks_current", state.current);
-      render(state.current);
-    }
-  });
 
   document.getElementById("btn-kevin").addEventListener("click", () => {
     if (locked) return;
