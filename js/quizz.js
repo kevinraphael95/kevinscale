@@ -14,6 +14,16 @@
   let state = { current: 0, answers: {}, shuffled: [] };
   let locked = false; // évite de sauter une question en double-cliquant
 
+  // ── Mode Kévin ───────────────────────────────────────────
+  let kevinMode = localStorage.getItem("ks_kevin_mode") === "1";
+
+  // Vert = proche (75-100), jaune = moyen (50), rouge = opposé (0)
+  function couleurKevin(pct) {
+    if (pct >= 75) return "#2e7d32";
+    if (pct >= 50) return "#f9a825";
+    return "#c62828";
+  }
+
   // ── Mélange entrelacé par axe ────────────────────────────
   function shuffle(arr) {
     const byAxis = {};
@@ -73,6 +83,13 @@
       const btn = document.createElement("button");
       btn.className = "ans-btn " + opt.cls;
       btn.textContent = opt.text;
+      if (kevinMode) {
+        const score = BAREME[i][q.kevinAnswer];
+        btn.textContent += ` — ${score} %`;
+        if (i === q.kevinAnswer) btn.textContent += " (Kévin)";
+        btn.style.background = couleurKevin(score);
+        if (score === 50) btn.style.color = "#111";
+      }
       if (state.answers[q.id] === i) btn.classList.add("selected");
       btn.addEventListener("click", () => select(q.id, i));
       list.appendChild(btn);
@@ -85,6 +102,7 @@
     list.appendChild(backBtn);
 
     document.getElementById("btn-prev").disabled = index === 0;
+    document.getElementById("btn-kevin").textContent = "Mode Kévin : " + (kevinMode ? "oui" : "non");
   }
 
   // ── Avancer ──────────────────────────────────────────────
@@ -117,6 +135,13 @@
       sessionStorage.setItem("ks_current", state.current);
       render(state.current);
     }
+  });
+
+  document.getElementById("btn-kevin").addEventListener("click", () => {
+    if (locked) return;
+    kevinMode = !kevinMode;
+    localStorage.setItem("ks_kevin_mode", kevinMode ? "1" : "0");
+    render(state.current);
   });
 
   // ── Init ─────────────────────────────────────────────────
