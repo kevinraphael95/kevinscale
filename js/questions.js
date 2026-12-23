@@ -5,8 +5,8 @@
 //    0 = absolument d'accord, 1 = plutôt d'accord, 2 = neutre,
 //    3 = plutôt pas d'accord, 4 = pas du tout d'accord
 //
-//  Calcul (dans quiz.html) : même réponse que Kévin = 100 %,
-//  chaque cran d'écart = -25. Score d'un axe = moyenne.
+//  Calcul (tableau BAREME dans quiz.html) : même réponse = 100 %,
+//  camps opposés = 0 %. Score d'un axe = moyenne.
 //
 //  agree : sens politique de la question, non utilisé dans le calcul
 //    true  → "d'accord" va vers le pôle gauche (left)
@@ -144,12 +144,12 @@ const QUESTIONS = [
 ];
 
 const VERDICTS = [
-  { min: 92, title: "Clone de Kévin",       emoji: "🧬", text: "Statistiquement, tu es Kévin. Vérifiez que vous n'êtes pas la même personne." },
-  { min: 82, title: "Très proche de Kévin", emoji: "🤝", text: "Vous pourriez passer une soirée entière à vous acquiescer mutuellement." },
-  { min: 72, title: "Dans le camp Kévin",   emoji: "✅", text: "Tu partages l'essentiel avec Kévin, quelques désaccords ponctuels." },
-  { min: 55, title: "À mi-chemin",          emoji: "⚖️", text: "Vous vous rejoignez sur certains axes, divergez sur d'autres." },
-  { min: 40, title: "Éloigné de Kévin",     emoji: "🌊", text: "Des planètes idéologiques assez différentes." },
-  { min: 25, title: "Quasi-opposé",         emoji: "❄️", text: "Presque rien en commun. La coexistence est possible." },
+  { min: 90, title: "Clone de Kévin",       emoji: "🧬", text: "Statistiquement, tu es Kévin. Vérifiez que vous n'êtes pas la même personne." },
+  { min: 75, title: "Très proche de Kévin", emoji: "🤝", text: "Vous pourriez passer une soirée entière à vous acquiescer mutuellement." },
+  { min: 60, title: "Dans le camp Kévin",   emoji: "✅", text: "Tu partages l'essentiel avec Kévin, quelques désaccords ponctuels." },
+  { min: 45, title: "À mi-chemin",          emoji: "⚖️", text: "Vous vous rejoignez sur certains axes, divergez sur d'autres." },
+  { min: 30, title: "Éloigné de Kévin",     emoji: "🌊", text: "Des planètes idéologiques assez différentes." },
+  { min: 15, title: "Quasi-opposé",         emoji: "❄️", text: "Presque rien en commun. La coexistence est possible." },
   { min: 0,  title: "L'Anti-Kévin",         emoji: "🚨", text: "Tu es l'exact opposé de Kévin sur quasiment tout." },
 ];
 
