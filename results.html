@@ -47,6 +47,7 @@
     <button class="btn-action" onclick="sessionStorage.clear();location.href='index.html'">↺ Recommencer</button>
     <button class="btn-action" id="btn-copy" onclick="copyShare()">⎘ Copier le score</button>
     <button class="btn-action" onclick="downloadImage()">⬇ Télécharger l'image</button>
+    <button class="btn-action" id="btn-spectre" onclick="downloadSpectre()">⬇ Télécharger le spectre</button>
   </div>
 
 </div>
@@ -216,6 +217,54 @@
 
     const link = document.createElement("a");
     link.download = "kevinscale-resultats.png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  };
+
+  // ── Image du spectre ─────────────────────────────────────
+  const spectre = JSON.parse(sessionStorage.getItem("ks_spectre") || "null");
+  if (!spectre) document.getElementById("btn-spectre").style.display = "none";
+
+  window.downloadSpectre = function () {
+    const W = 800, PAD = 36, ROW_H = 84;
+    const canvas = document.createElement("canvas");
+    canvas.width = W;
+    canvas.height = 110 + AXES.length * ROW_H + 30;
+    const ctx = canvas.getContext("2d");
+
+    const texte = (t, x, y, font, color, align) => {
+      ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || "left";
+      ctx.fillText(t, x, y);
+    };
+    const point = (x, y, r, fond, bord) => {
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = fond; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = bord; ctx.stroke();
+    };
+
+    ctx.fillStyle = "#f4f2f7"; ctx.fillRect(0, 0, W, canvas.height);
+    ctx.fillStyle = "#6a0dad"; ctx.fillRect(0, 0, W, 56);
+    texte("KevinScale — Spectre", PAD, 35, "bold 22px Arial", "#fff");
+    point(PAD + 8, 82, 8, "#6a0dad", "#6a0dad");
+    texte("Kévin", PAD + 24, 87, "14px Arial", "#222");
+    point(PAD + 100, 82, 8, "#fff", "#111");
+    texte("Toi", PAD + 116, 87, "14px Arial", "#222");
+
+    AXES.forEach((axis, i) => {
+      const y = 120 + i * ROW_H, x = PAD, w = W - PAD * 2;
+      const p = spectre[axis.id];
+      texte(axis.label.toUpperCase(), W / 2, y, "bold 12px Arial", "#222", "center");
+      ctx.fillStyle = axis.color; ctx.fillRect(x, y + 18, w, 8);
+      ctx.fillStyle = "#999"; ctx.fillRect(W / 2 - 1, y + 12, 2, 20);
+      point(x + w * p.kevin / 100, y + 22, 11, "#6a0dad", "#6a0dad");
+      // toi : anneau, pour que Kévin reste visible en dessous
+      point(x + w * p.toi / 100, y + 22, 8, "rgba(255,255,255,.55)", "#111");
+      texte(axis.left, x, y + 50, "12px Arial", "#555");
+      texte(axis.right, x + w, y + 50, "12px Arial", "#555", "right");
+    });
+
+    const link = document.createElement("a");
+    link.download = "kevinscale-spectre.png";
     link.href = canvas.toDataURL("image/png");
     link.click();
   };
