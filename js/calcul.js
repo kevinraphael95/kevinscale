@@ -4,11 +4,11 @@
 // BAREME[ta réponse][réponse de Kévin]
 // 0 = à fond oui … 4 = pas du tout. Camps opposés = 0.
 const BAREME = [
-  [100,  75,   0,   0,   0],
+  [100,  75,   50,   0,   0],
   [ 75, 100,  50,   0,   0],
   [  0,  50, 100,  50,   0],
   [  0,   0,  50, 100,  75],
-  [  0,   0,   0,  75, 100],
+  [  0,   0,   50,  75, 100],
 ];
 
 function computeScores(questions, answers) {
