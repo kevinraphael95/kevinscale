@@ -119,6 +119,7 @@
     locked = false;
     if (state.current >= state.shuffled.length - 1) {
       sessionStorage.setItem("ks_scores", JSON.stringify(computeScores(state.shuffled, state.answers)));
+      sessionStorage.setItem("ks_spectre", JSON.stringify(computeSpectre(state.shuffled, state.answers)));
       window.location.href = "results.html";
     } else {
       state.current++;
